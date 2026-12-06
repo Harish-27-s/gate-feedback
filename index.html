@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>REC GATE Feedback Quick-Submitter</title>
+  <style>
+    :root {
+      --bg: #070d19;
+      --card: #0f172a;
+      --border: #1e293b;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --cyan: #22d3ee;
+      --emerald: #10b981;
+      --danger: #f43f5e;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      padding: 20px;
+      display: flex;
+      justify-content: center;
+    }
+    .container {
+      width: 100%;
+      max-width: 680px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.45);
+    }
+    h1 {
+      margin: 0 0 4px;
+      font-size: 1.35rem;
+      color: var(--cyan);
+    }
+    p.sub {
+      margin: 0 0 20px;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    @media (max-width: 560px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+    .field { margin-bottom: 15px; }
+    label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    input, select, textarea {
+      width: 100%;
+      background: #091020;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.94rem;
+      outline: none;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--cyan);
+    }
+    textarea { resize: vertical; min-height: 76px; line-height: 1.4; }
+    .badge {
+      display: inline-block;
+      font-size: 0.75rem;
+      padding: 3px 8px;
+      border-radius: 999px;
+      margin-left: 8px;
+      background: rgba(34, 211, 238, 0.12);
+      color: var(--cyan);
+    }
+    .badge.sub-alert {
+      background: rgba(245, 158, 11, 0.15);
+      color: #fbbf24;
+    }
+    .ratings-box {
+      background: #091020;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 16px;
+    }
+    .rating-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 0;
+      border-bottom: 1px solid rgba(30, 41, 59, 0.6);
+      font-size: 0.86rem;
+    }
+    .rating-row:last-child { border-bottom: none; }
+    .stars { display: flex; gap: 6px; }
+    .stars button {
+      width: 30px;
+      height: 30px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+      cursor: pointer;
+      font-weight: 700;
+    }
+    .stars button.active {
+      background: var(--cyan);
+      color: #04101d;
+      border-color: var(--cyan);
+    }
+    .combo-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .btn-primary {
+      flex: 1;
+      background: linear-gradient(135deg, var(--cyan), var(--emerald));
+      color: #04101d;
+      font-weight: 700;
+      border: none;
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 0.96rem;
+      cursor: pointer;
+    }
+    .btn-secondary {
+      background: #1e293b;
+      color: var(--text);
+      border: none;
+      padding: 12px 14px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .status {
+      margin-top: 14px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      display: none;
+    }
+    .status.ok {
+      display: block;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid var(--emerald);
+      color: #6ee7b7;
+    }
+    .history {
+      margin-top: 22px;
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
+    }
+    .history h3 {
+      margin: 0 0 10px;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+    .log-item {
+      font-size: 0.82rem;
+      background: #091020;
+      padding: 8px 10px;
+      border-radius: 6px;
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      border-left: 3px solid var(--emerald);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>GATE Coaching Feedback Submitter</h1>
+    <p class="sub">Rajalakshmi Engineering College • Auto-syncs Faculty & Syllabus Topics</p>
+
+    <div class="grid-2">
+      <div class="field">
+        <label>Student Name</label>
+        <input type="text" id="studentName" value="Harish S" />
+      </div>
+      <div class="field">
+        <label>Roll No.</label>
+        <input type="text" id="rollNo" value="241901034" />
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="field">
+        <label>Date of Class</label>
+        <input type="date" id="classDate" />
+      </div>
+      <div class="field">
+        <label>Session</label>
+        <select id="sessionSelect">
+          <option value="Session 1">Session 1 (8:00 AM – 10:00 AM)</option>
+          <option value="Session 2">Session 2 (10:30 AM – 12:30 PM)</option>
+          <option value="Session 3">Session 3 (1:00 PM – 3:00 PM)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>
+        Faculty Name
+        <span id="scheduleBadge" class="badge">Scheduled</span>
+      </label>
+      <select id="facultySelect"></select>
+    </div>
+
+    <div class="field">
+      <label>Subject / Topics Covered (Auto-populated from Faculty Syllabus)</label>
+      <textarea id="topicsText"></textarea>
+    </div>
+
+    <div class="ratings-box" id="ratingsContainer"></div>
+
+    <div class="grid-2">
+      <div class="field">
+        <label>Best Part of Today's Session (Select or Edit)</label>
+        <div class="combo-stack">
+          <select id="bestPartSelect"></select>
+          <input type="text" id="bestPart" placeholder="Or type custom..." />
+        </div>
+      </div>
+      <div class="field">
+        <label>What Can Be Improved</label>
+        <input type="text" id="improvePart" value="-" />
+      </div>
+    </div>
+
+    <div class="actions">
+      <button type="button" class="btn-secondary" id="randomizeBtn">Shuffle Ratings</button>
+      <button type="button" class="btn-primary" id="submitBtn">Submit Feedback to Google Form</button>
+    </div>
+
+    <div id="statusBox" class="status"></div>
+
+    <div class="history">
+      <h3>Submitted Log (Saved Locally)</h3>
+      <div id="historyList"></div>
+    </div>
+  </div>
+
+  <!-- Hidden iframe to submit cross-origin POST silently -->
+  <iframe name="hidden_iframe" id="hidden_iframe" style="display:none;"></iframe>
+
+  <script>
+    const FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLSfFqk0D7sgmUjJgSbTKI57kdyOFQoxC3FYINyZTxq7Q4O4RCg/formResponse";
+
+    const ENTRIES = {
+      name: "entry.1393533708",
+      roll_no: "entry.789358351",
+      subject: "entry.1062178634",
+      session: "entry.1088669931",
+      faculty: "entry.1912060414",
+      date: "entry.791699263",
+      q_clarity: "entry.948557977",
+      q_simplify: "entry.1495310641",
+      q_problem_solving: "entry.924512014",
+      q_engagement: "entry.1086730462",
+      q_preparedness: "entry.620373219",
+      q_material: "entry.1332678513",
+      q_best_part: "entry.1869094728",
+      q_improve: "entry.1358862553",
+      q_confirm: "entry.1432149366"
+    };
+
+    const SESSION_LABELS = {
+      "Session 1": "Session 1 (8:00 AM – 10:00 AM)",
+      "Session 2": "Session 2 (10:30 AM – 12:30 PM)",
+      "Session 3": "Session 3 (1:00 PM – 3:00 PM)"
+    };
+
+    const FACULTY_TOPICS = {
+      "Deepa B": "COA: hardwired & microprogrammed control, memory interfacing & hierarchy, cache mapping, main/secondary storage + OS: deadlock, CPU & I/O scheduling, memory management & virtual memory, file systems",
+      "Dharani Devi S": "COA: instruction set & addressing modes; ALU design; control unit design",
+      "Dr. E. M. Malathy": "Digital Logic: Boolean algebra, combinational & sequential circuits, minimization (4 hrs) + number representation & computer arithmetic (4 hrs)",
+      "Dr. Hemalatha": "COA: instruction set & addressing modes + memory hierarchy (cache), I/O interface (interrupt, DMA), instruction pipelining & hazards",
+      "Dr. Jayasurya A.S.": "PDS: recursion, arrays, stacks, queues + linked lists",
+      "Dr. K. Anantha Jothi": "TOC: regular & CF languages, pumping lemma + Turing machines & undecidability",
+      "Dr. K. Nirmala": "Calculus: limits, continuity, differentiability, maxima/minima, mean value theorem, integration",
+      "Dr. P. Kumar": "Compiler Design: lexical analysis, parsing, syntax-directed translation, runtime environments, intermediate code generation",
+      "Dr. P. Tamilselvi": "ML: bias–variance, cross-validation (LOO, k-fold), MLP, feed-forward neural networks",
+      "Dr. R. Vinod Kumar": "Probability & Statistics: random variables, standard distributions, mean/median/mode/SD, conditional probability, Bayes theorem",
+      "Dr. V. Bharathi": "Linear Algebra: matrices, determinants, linear systems, eigenvalues/eigenvectors, LU decomposition",
+      "Dr. V. Krishnamoorthy": "Databases: ER model, relational model, relational algebra, tuple calculus, SQL",
+      "Harini Shree Bhaskaran": "Databases: integrity constraints, normal forms",
+      "J. Balachandar": "DBMW: measures – categorization & computations",
+      "Jayapradha S": "DBMW: data warehouse modelling, multidimensional schemas, concept hierarchies",
+      "Jeya Mohan H": "TOC: regular expressions & finite automata + context-free grammars & push-down automata",
+      "Lokesh K": "Programming in C + Networks: NAT; transport layer (flow & congestion control, UDP, TCP, sockets)",
+      "M. Bhavani": "ML: clustering (k-means/k-medoid, hierarchical), dimensionality reduction, PCA",
+      "M. Sathyanarayanan": "Algorithms: searching, sorting, hashing",
+      "Mr. Nandakumar": "Algorithms: greedy, dynamic programming, divide-and-conquer",
+      "Mr. Pravin P": "OS: system calls, processes, threads, IPC, concurrency & synchronization + deadlock, scheduling, memory mgmt, virtual memory, file systems",
+      "Mr. R. Karthikeyan": "Part 1 (8 hrs) DB: file organization, indexing (B/B+ trees), transactions & concurrency [9.3] + DBMW ER/relational model, algebra, tuple calculus [11.1]; Part 2 (8 hrs) DBMW: SQL, integrity constraints, normal forms, file organization, indexing, data types [11.2]",
+      "Mr. Sudhakar M": "Part 1 (8 hrs) CN: layering (OSI/TCP-IP), switching, application layer (DNS, SMTP, HTTP, FTP, email) [10.1, 10.5]; Part 2 (8 hrs) AI: search, logic, reasoning under uncertainty, variable elimination, sampling [12.1, 12.2]",
+      "Mrs. B. Vani": "OS: deadlock, CPU & I/O scheduling, memory management & virtual memory, file systems",
+      "Mrs. M. Subha": "Discrete Mathematics: Propositional & first-order logic; sets, relations, functions, partial orders, lattices; monoids, groups; graphs (connectivity, matching, colouring); combinatorics",
+      "Ms. S. Ponmani": "ML: k-NN, naive Bayes, LDA, SVM, decision trees",
+      "R. Akiladevi": "Compiler Design: local optimization; data-flow analyses (constant propagation, liveness, CSE)",
+      "S. Kaviya": "CN: routing protocols (shortest path, flooding, DV, LS) + fragmentation, IP addressing, IPv4, CIDR, ARP/DHCP/ICMP",
+      "S. Punitha": "PDS: trees, BST, binary heaps, graphs + Algorithms: graph traversals, minimum spanning trees, shortest paths",
+      "S. S. Senthil Kumar": "Algorithms: asymptotic time & space complexity + ML: regression (simple, multiple, ridge), logistic regression",
+      "S. Vinothini": "DBMW: data transformation – normalization, discretization, sampling, compression"
+    };
+
+    const SCHEDULE_MAP = {
+      "2026-12-01": { "Session 1": "Mrs. M. Subha", "Session 2": "Mrs. M. Subha", "Session 3": "Dr. V. Bharathi" },
+      "2026-12-02": { "Session 1": "Mrs. M. Subha", "Session 2": "Mrs. M. Subha", "Session 3": "Dr. V. Bharathi" },
+      "2026-12-03": { "Session 1": "Dr. V. Bharathi", "Session 2": "Dr. V. Bharathi", "Session 3": "Dr. K. Nirmala" },
+      "2026-12-04": { "Session 1": "Dr. K. Nirmala", "Session 2": "Dr. K. Nirmala", "Session 3": "Dr. R. Vinod Kumar" },
+      "2026-12-05": { "Session 1": "Lokesh K", "Session 2": "Lokesh K", "Session 3": "Dr. Jayasurya A.S." },
+      "2026-12-07": { "Session 1": "Dr. R. Vinod Kumar", "Session 2": "Dr. Hemalatha", "Session 3": "Dr. Hemalatha" },
+      "2026-12-08": { "Session 1": "Dr. E. M. Malathy", "Session 2": "Dr. E. M. Malathy", "Session 3": "Dr. Hemalatha" },
+      "2026-12-09": { "Session 1": "Dr. E. M. Malathy", "Session 2": "Dr. E. M. Malathy", "Session 3": "Dharani Devi S" },
+      "2026-12-10": { "Session 1": "Dr. Hemalatha", "Session 2": "Dharani Devi S", "Session 3": "Dharani Devi S" },
+      "2026-12-11": { "Session 1": "Dharani Devi S", "Session 2": "Deepa B", "Session 3": "Deepa B" },
+      "2026-12-12": { "Session 1": "Lokesh K", "Session 2": "Lokesh K", "Session 3": "Dr. Jayasurya A.S." },
+      "2026-12-14": { "Session 1": "Dr. K. Nirmala", "Session 2": "Dr. R. Vinod Kumar", "Session 3": "Dr. R. Vinod Kumar" },
+      "2026-12-15": { "Session 1": "Deepa B", "Session 2": "Deepa B", "Session 3": "Dr. Jayasurya A.S." },
+      "2026-12-16": { "Session 1": "Dr. Jayasurya A.S.", "Session 2": "S. Punitha", "Session 3": "S. Punitha" },
+      "2026-12-17": { "Session 1": "S. Punitha", "Session 2": "S. Punitha", "Session 3": "M. Sathyanarayanan" },
+      "2026-12-18": { "Session 1": "M. Sathyanarayanan", "Session 2": "M. Sathyanarayanan", "Session 3": "S. S. Senthil Kumar" },
+      "2026-12-19": { "Session 1": "M. Sathyanarayanan", "Session 2": "S. S. Senthil Kumar", "Session 3": "S. S. Senthil Kumar" },
+      "2026-12-21": { "Session 1": "S. S. Senthil Kumar", "Session 2": "Mr. Nandakumar", "Session 3": "Mr. Nandakumar" },
+      "2026-12-22": { "Session 1": "Mr. Nandakumar", "Session 2": "Mr. Nandakumar", "Session 3": "Jeya Mohan H" },
+      "2026-12-23": { "Session 1": "Jeya Mohan H", "Session 2": "Jeya Mohan H", "Session 3": "Dr. K. Anantha Jothi" },
+      "2026-12-24": { "Session 1": "Jeya Mohan H", "Session 2": "Dr. K. Anantha Jothi", "Session 3": "Dr. K. Anantha Jothi" },
+      "2026-12-26": { "Session 1": "Mr. Pravin P", "Session 2": "Mr. Pravin P", "Session 3": "Mrs. B. Vani" },
+      "2026-12-28": { "Session 1": "Mr. Pravin P", "Session 2": "Mr. Pravin P", "Session 3": "Mrs. B. Vani" },
+      "2026-12-29": { "Session 1": "Dr. K. Anantha Jothi", "Session 2": "Dr. P. Kumar", "Session 3": "Dr. P. Kumar" },
+      "2026-12-30": { "Session 1": "Dr. P. Kumar", "Session 2": "Dr. P. Kumar", "Session 3": "R. Akiladevi" },
+      "2026-12-31": { "Session 1": "R. Akiladevi", "Session 2": "R. Akiladevi", "Session 3": "Mrs. B. Vani" },
+      "2027-01-02": { "Session 1": "Mrs. B. Vani", "Session 2": "Dr. V. Krishnamoorthy", "Session 3": "Dr. V. Krishnamoorthy" },
+      "2027-01-04": { "Session 1": "Dr. V. Krishnamoorthy", "Session 2": "Dr. V. Krishnamoorthy", "Session 3": "Harini Shree Bhaskaran" },
+      "2027-01-05": { "Session 1": "R. Akiladevi", "Session 2": "Harini Shree Bhaskaran", "Session 3": "Harini Shree Bhaskaran" },
+      "2027-01-06": { "Session 1": "Harini Shree Bhaskaran", "Session 2": "Mr. R. Karthikeyan", "Session 3": "Mr. R. Karthikeyan" },
+      "2027-01-07": { "Session 1": "Mr. R. Karthikeyan", "Session 2": "Mr. R. Karthikeyan", "Session 3": "Mr. Sudhakar M" },
+      "2027-01-08": { "Session 1": "S. Kaviya", "Session 2": "S. Kaviya", "Session 3": "S. Vinothini" },
+      "2027-01-09": { "Session 1": "S. Kaviya", "Session 2": "S. Kaviya", "Session 3": "Jayapradha S" },
+      "2027-01-11": { "Session 1": "Mr. R. Karthikeyan", "Session 2": "Mr. R. Karthikeyan", "Session 3": "Mr. Sudhakar M" },
+      "2027-01-12": { "Session 1": "S. Vinothini", "Session 2": "S. Vinothini", "Session 3": "Jayapradha S" },
+      "2027-01-13": { "Session 1": "Mr. R. Karthikeyan", "Session 2": "Mr. R. Karthikeyan", "Session 3": "S. Vinothini" },
+      "2027-01-18": { "Session 1": "Mr. Sudhakar M", "Session 2": "Mr. Sudhakar M", "Session 3": "Jayapradha S" },
+      "2027-01-19": { "Session 1": "Jayapradha S", "Session 2": "J. Balachandar", "Session 3": "J. Balachandar" },
+      "2027-01-20": { "Session 1": "J. Balachandar", "Session 2": "Ms. S. Ponmani", "Session 3": "Ms. S. Ponmani" },
+      "2027-01-21": { "Session 1": "Mr. Sudhakar M", "Session 2": "Mr. Sudhakar M", "Session 3": "Ms. S. Ponmani" },
+      "2027-01-23": { "Session 1": "J. Balachandar" },
+      "2027-01-25": { "Session 1": "Mr. Sudhakar M", "Session 2": "Mr. Sudhakar M" },
+      "2027-01-27": { "Session 1": "Ms. S. Ponmani", "Session 2": "Dr. P. Tamilselvi", "Session 3": "Dr. P. Tamilselvi" },
+      "2027-01-28": { "Session 1": "Dr. P. Tamilselvi", "Session 2": "Dr. P. Tamilselvi", "Session 3": "M. Bhavani" },
+      "2027-01-29": { "Session 1": "M. Bhavani", "Session 2": "M. Bhavani", "Session 3": "M. Bhavani" }
+    };
+
+    // Short, simple, selectable options for "Best part"
+    const BEST_PARTS = [
+      "Solved PYQs",
+      "Understood concepts clearly",
+      "Clear explanation",
+      "Good problem-solving approach",
+      "Easy to follow examples",
+      "Doubt clarification"
+    ];
+
+    const RATING_QUESTIONS = [
+      { key: "q_clarity", label: "Conceptual clarity of the faculty" },
+      { key: "q_simplify", label: "Ability to simplify complex topics" },
+      { key: "q_problem_solving", label: "Problem-solving methodology" },
+      { key: "q_engagement", label: "Classroom engagement & doubts" },
+      { key: "q_preparedness", label: "Preparedness & GATE relevance" }
+    ];
+
+    let ratingsState = {
+      q_clarity: 5,
+      q_simplify: 5,
+      q_problem_solving: 5,
+      q_engagement: 5,
+      q_preparedness: 5
+    };
+
+    const classDateEl = document.getElementById("classDate");
+    const sessionSelectEl = document.getElementById("sessionSelect");
+    const facultySelectEl = document.getElementById("facultySelect");
+    const topicsTextEl = document.getElementById("topicsText");
+    const badgeEl = document.getElementById("scheduleBadge");
+    const bestPartSelectEl = document.getElementById("bestPartSelect");
+    const bestPartEl = document.getElementById("bestPart");
+    const improvePartEl = document.getElementById("improvePart");
+
+    // Populate Faculty Dropdown
+    Object.keys(FACULTY_TOPICS).forEach(fac => {
+      const opt = document.createElement("option");
+      opt.value = fac;
+      opt.textContent = fac;
+      facultySelectEl.appendChild(opt);
+    });
+
+    // Populate Best Part Dropdown
+    BEST_PARTS.forEach(item => {
+      const opt = document.createElement("option");
+      opt.value = item;
+      opt.textContent = item;
+      bestPartSelectEl.appendChild(opt);
+    });
+
+    bestPartSelectEl.addEventListener("change", () => {
+      bestPartEl.value = bestPartSelectEl.value;
+    });
+
+    function renderRatings() {
+      const container = document.getElementById("ratingsContainer");
+      container.innerHTML = "";
+      RATING_QUESTIONS.forEach(q => {
+        const row = document.createElement("div");
+        row.className = "rating-row";
+        row.innerHTML = `<span>${q.label}</span>`;
+        const stars = document.createElement("div");
+        stars.className = "stars";
+        [1, 2, 3, 4, 5].forEach(num => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.textContent = num;
+          if (ratingsState[q.key] === num) btn.classList.add("active");
+          btn.onclick = () => {
+            ratingsState[q.key] = num;
+            renderRatings();
+          };
+          stars.appendChild(btn);
+        });
+        row.appendChild(stars);
+        container.appendChild(row);
+      });
+    }
+
+    function randomizeFeedback() {
+      RATING_QUESTIONS.forEach(q => {
+        ratingsState[q.key] = Math.random() < 0.75 ? 5 : 4;
+      });
+      renderRatings();
+      const pick = BEST_PARTS[Math.floor(Math.random() * BEST_PARTS.length)];
+      bestPartSelectEl.value = pick;
+      bestPartEl.value = pick;
+      improvePartEl.value = "-";
+    }
+
+    function updateTopicForFaculty() {
+      const selectedFac = facultySelectEl.value;
+      topicsTextEl.value = FACULTY_TOPICS[selectedFac] || "";
+
+      const d = classDateEl.value;
+      const s = sessionSelectEl.value;
+      const scheduledFac = SCHEDULE_MAP[d]?.[s];
+
+      if (!scheduledFac) {
+        badgeEl.textContent = "Unscheduled Slot";
+        badgeEl.className = "badge sub-alert";
+      } else if (scheduledFac !== selectedFac) {
+        badgeEl.textContent = `Substitute (Scheduled: ${scheduledFac})`;
+        badgeEl.className = "badge sub-alert";
+      } else {
+        badgeEl.textContent = "Original Schedule";
+        badgeEl.className = "badge";
+      }
+    }
+
+    function syncFromDateAndSession() {
+      const d = classDateEl.value;
+      const s = sessionSelectEl.value;
+      const scheduledFac = SCHEDULE_MAP[d]?.[s];
+      if (scheduledFac && FACULTY_TOPICS[scheduledFac]) {
+        facultySelectEl.value = scheduledFac;
+      }
+      updateTopicForFaculty();
+    }
+
+    function renderHistory() {
+      const logs = JSON.parse(localStorage.getItem("gate_feedback_logs") || "[]");
+      const list = document.getElementById("historyList");
+      list.innerHTML = logs.length === 0
+        ? `<div style="font-size:0.8rem;color:#64748b;">No submissions yet.</div>`
+        : logs.slice().reverse().slice(0, 8).map(item => `
+            <div class="log-item">
+              <span><strong>${item.date}</strong> • ${item.session} • ${item.faculty}</span>
+              <span style="color:#10b981;">✓ Sent</span>
+            </div>
+          `).join("");
+    }
+
+    document.getElementById("submitBtn").addEventListener("click", () => {
+      const d = classDateEl.value;
+      const s = sessionSelectEl.value;
+      const fac = facultySelectEl.value;
+      const subj = topicsTextEl.value.trim();
+
+      if (!d || !fac || !subj) {
+        alert("Please select a valid date, faculty, and topic.");
+        return;
+      }
+
+      const form = document.createElement("form");
+      form.method = "POST";
+      form.action = FORM_URL;
+      form.target = "hidden_iframe";
+
+      const fields = {
+        [ENTRIES.name]: document.getElementById("studentName").value.trim(),
+        [ENTRIES.roll_no]: document.getElementById("rollNo").value.trim(),
+        [ENTRIES.subject]: subj,
+        [ENTRIES.session]: SESSION_LABELS[s],
+        [ENTRIES.faculty]: fac,
+        [ENTRIES.date]: d,
+        [ENTRIES.q_clarity]: String(ratingsState.q_clarity),
+        [ENTRIES.q_simplify]: String(ratingsState.q_simplify),
+        [ENTRIES.q_problem_solving]: String(ratingsState.q_problem_solving),
+        [ENTRIES.q_engagement]: String(ratingsState.q_engagement),
+        [ENTRIES.q_preparedness]: String(ratingsState.q_preparedness),
+        [ENTRIES.q_material]: "Yes",
+        [ENTRIES.q_best_part]: bestPartEl.value.trim() || "Understood concepts clearly",
+        [ENTRIES.q_improve]: improvePartEl.value.trim() || "-",
+        [ENTRIES.q_confirm]: "Yes"
+      };
+
+      Object.entries(fields).forEach(([k, v]) => {
+        const input = document.createElement("input");
+        input.type = "hidden";
+        input.name = k;
+        input.value = v;
+        form.appendChild(input);
+      });
+
+      document.body.appendChild(form);
+      form.submit();
+      document.body.removeChild(form);
+
+      const logs = JSON.parse(localStorage.getItem("gate_feedback_logs") || "[]");
+      logs.push({ date: d, session: s, faculty: fac, time: new Date().toLocaleTimeString() });
+      localStorage.setItem("gate_feedback_logs", JSON.stringify(logs));
+      renderHistory();
+
+      const statusBox = document.getElementById("statusBox");
+      statusBox.textContent = `Submitted feedback for ${d} (${s}) — ${fac}`;
+      statusBox.className = "status ok";
+
+      if (s === "Session 1") sessionSelectEl.value = "Session 2";
+      else if (s === "Session 2") sessionSelectEl.value = "Session 3";
+      syncFromDateAndSession();
+      randomizeFeedback();
+    });
+
+    classDateEl.addEventListener("change", syncFromDateAndSession);
+    sessionSelectEl.addEventListener("change", syncFromDateAndSession);
+    facultySelectEl.addEventListener("change", updateTopicForFaculty);
+    document.getElementById("randomizeBtn").addEventListener("click", randomizeFeedback);
+
+    const today = new Date();
+    const yyyy = today.getFullYear();
+    const mm = String(today.getMonth() + 1).padStart(2, "0");
+    const dd = String(today.getDate()).padStart(2, "0");
+    classDateEl.value = `${yyyy}-${mm}-${dd}`;
+
+    randomizeFeedback();
+    syncFromDateAndSession();
+    renderHistory();
+  </script>
+</body>
+</html>
